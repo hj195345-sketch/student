@@ -1,0 +1,2913 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Study Dashboard Pro</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    
+    .app-container {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #0f0c29);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+    
+    .gradient-bg-light {
+      background: linear-gradient(-45deg, #f8fafc, #e2e8f0, #f1f5f9, #e2e8f0);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .glass {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    
+    .glass-light {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .neu-dark {
+      background: linear-gradient(145deg, #1a1a2e, #16162a);
+      box-shadow: 5px 5px 15px #0d0d18, -5px -5px 15px #232342;
+    }
+    
+    .neu-light {
+      background: linear-gradient(145deg, #ffffff, #e6e6e6);
+      box-shadow: 5px 5px 15px #d1d1d1, -5px -5px 15px #ffffff;
+    }
+    
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(100%);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 80px;
+    }
+    
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+    
+    .screen.exit-left {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    
+    .ripple {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .ripple::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.3) 10%, transparent 10.01%);
+      background-repeat: no-repeat;
+      background-position: 50%;
+      transform: scale(10, 10);
+      opacity: 0;
+      transition: transform 0.5s, opacity 1s;
+    }
+    
+    .ripple:active::after {
+      transform: scale(0, 0);
+      opacity: 0.3;
+      transition: 0s;
+    }
+    
+    .card-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease;
+    }
+    
+    .card-3d:hover {
+      transform: perspective(1000px) rotateX(5deg) rotateY(-5deg) scale(1.02);
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .glow {
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.5), 0 0 40px rgba(99, 102, 241, 0.3);
+    }
+    
+    .glow-green {
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.5), 0 0 40px rgba(34, 197, 94, 0.3);
+    }
+    
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+    
+    .progress-ring circle {
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.5);
+      border-radius: 3px;
+    }
+    
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+    
+    .nav-item {
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item.active {
+      transform: translateY(-5px);
+    }
+    
+    .nav-item.active .nav-icon {
+      transform: scale(1.2);
+    }
+    
+    .fab {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      z-index: 999;
+      transition: all 0.3s ease;
+    }
+    
+    .fab:hover {
+      transform: scale(1.1) rotate(90deg);
+    }
+    
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal-content {
+      transform: scale(0.9) translateY(20px);
+      transition: all 0.3s ease;
+    }
+    
+    .modal-overlay.active .modal-content {
+      transform: scale(1) translateY(0);
+    }
+    
+    .chat-bubble {
+      animation: bubbleIn 0.3s ease;
+    }
+    
+    @keyframes bubbleIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .typing-dot {
+      animation: typingBounce 1.4s ease-in-out infinite;
+    }
+    
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+    
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .count-up {
+      animation: countUp 0.5s ease;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+    }
+    
+    .pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .dragging {
+      opacity: 0.5;
+      transform: scale(1.02);
+    }
+    
+    .drag-over {
+      border: 2px dashed rgba(99, 102, 241, 0.5);
+    }
+    
+    :root {
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --accent-dark: #4f46e5;
+    }
+    
+    .accent-bg { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent-border { border-color: var(--accent); }
+    
+    input, textarea, select {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    
+    .priority-high { border-left: 4px solid #ef4444; }
+    .priority-medium { border-left: 4px solid #f59e0b; }
+    .priority-low { border-left: 4px solid #22c55e; }
+    
+    @keyframes fireGlow {
+      0%, 100% { filter: drop-shadow(0 0 5px #f59e0b); }
+      50% { filter: drop-shadow(0 0 15px #ef4444); }
+    }
+    
+    .fire-glow {
+      animation: fireGlow 1.5s ease-in-out infinite;
+    }
+    
+    .level-bar {
+      background: linear-gradient(90deg, var(--accent), #8b5cf6, #ec4899);
+      background-size: 200% 100%;
+      animation: levelShimmer 2s linear infinite;
+    }
+    
+    @keyframes levelShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    
+    .heatmap-cell {
+      transition: all 0.2s ease;
+    }
+    
+    .heatmap-cell:hover {
+      transform: scale(1.3);
+    }
+    
+    .input-focus:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+    }
+    
+    .tag {
+      transition: all 0.2s ease;
+    }
+    
+    .tag:hover {
+      transform: scale(1.05);
+    }
+    
+    .login-card {
+      animation: loginFloat 6s ease-in-out infinite;
+    }
+    
+    @keyframes loginFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-5px) rotate(1deg); }
+      75% { transform: translateY(-5px) rotate(-1deg); }
+    }
+
+    .error-message {
+      color: #ef4444;
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #9ca3af;
+      transition: color 0.2s;
+    }
+
+    .password-toggle:hover {
+      color: #fff;
+    }
+
+    .password-input-wrapper {
+      position: relative;
+    }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(-45deg, #ef4444, #dc2626, #b91c1c, #7f1d1d);
+      background-size: 400% 400%;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .camera-frame {
+      width: 200px;
+      height: 200px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      margin: 20px 0;
+      background: rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .camera-placeholder {
+      font-size: 80px;
+    }
+
+    @keyframes pulse-red {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .security-lock {
+      animation: pulse-red 1s ease-in-out infinite;
+    }
+
+    .data-link-container {
+      background: rgba(99, 102, 241, 0.1);
+      border: 2px solid rgba(99, 102, 241, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+
+    .data-link-box {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 8px;
+      word-break: break-all;
+      font-family: monospace;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .copy-btn {
+      padding: 4px 8px;
+      background: rgba(99, 102, 241, 0.3);
+      border: 1px solid rgba(99, 102, 241, 0.5);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #818cf8;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(99, 102, 241, 0.5);
+      color: #fff;
+    }
+  </style>
+</head>
+<body class="h-full overflow-hidden">
+  <div id="app" class="app-container gradient-bg">
+    <canvas id="particles"></canvas>
+    
+    <!-- Lock Screen (appears after 3 failed attempts) -->
+    <div id="lockScreen" class="lock-screen hidden">
+      <div class="text-center">
+        <div class="security-lock text-6xl mb-4">🔐</div>
+        <h1 class="text-4xl font-bold mb-2">Account Locked</h1>
+        <p class="text-xl mb-2">Security threat detected!</p>
+        <p class="text-lg mb-6">Too many failed login attempts</p>
+        
+        <div class="bg-white/10 rounded-xl p-6 max-w-md mb-6">
+          <p class="text-sm mb-4">📸 Security verification in progress...</p>
+          <div class="camera-frame">
+            <div id="cameraPlaceholder" class="camera-placeholder">📷</div>
+            <canvas id="securityCamera" style="display: none;"></canvas>
+          </div>
+          <p class="text-xs text-gray-300 mt-4">Photos captured: <span id="photoCount">0</span>/2</p>
+        </div>
+        
+        <div class="text-center">
+          <p class="text-lg font-semibold mb-2">Account will be unlocked in:</p>
+          <p class="text-4xl font-bold accent-text" id="lockTimer">5:00</p>
+          <p class="text-sm text-gray-300 mt-4">Try again in <span id="lockMinutes">5</span> minutes</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+      <div class="h-full flex items-center justify-center p-6">
+        <div class="login-card glass rounded-3xl p-8 w-full max-w-md">
+          <div class="text-center mb-8">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl accent-bg flex items-center justify-center float">
+              <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+            </div>
+            <h1 id="appTitle" class="text-3xl font-bold text-white mb-2">Study Dashboard Pro</h1>
+            <p class="text-gray-300">Your personal productivity companion</p>
+          </div>
+          
+          <div class="space-y-4">
+            <div>
+              <label class="text-gray-300 text-sm mb-2 block">Username</label>
+              <input type="text" id="usernameInput" placeholder="Enter your username" 
+                class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-400 input-focus">
+              <div class="error-message" id="usernameError">Invalid username</div>
+            </div>
+
+            <div>
+              <label class="text-gray-300 text-sm mb-2 block">Password</label>
+              <div class="password-input-wrapper">
+                <input type="password" id="passwordInput" placeholder="Enter your password" 
+                  class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-gray-400 input-focus pr-10">
+                <span class="password-toggle" onclick="togglePasswordVisibility()">
+                  <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="error-message" id="passwordError">Invalid password</div>
+            </div>
+
+            <div id="loginError" class="error-message show">
+              <!-- Dynamic error messages -->
+            </div>
+
+            <div id="attemptWarning" class="hidden text-center text-sm">
+              <p class="text-yellow-300">⚠️ Failed attempts: <span id="attemptCount">0</span>/3</p>
+              <p class="text-gray-400">One more failed attempt will lock your account for 5 minutes</p>
+            </div>
+
+            <button id="loginBtn" class="ripple w-full py-4 rounded-xl accent-bg text-white font-semibold text-lg transition hover:opacity-90">
+              Sign In 🚀
+            </button>
+
+            <div class="text-center pt-2">
+              <p class="text-gray-400 text-xs">Demo Credentials:</p>
+              <p class="text-gray-400 text-xs">Username: <span class="font-mono text-gray-300">Harshjsohi123</span></p>
+              <p class="text-gray-400 text-xs">Password: <span class="font-mono text-gray-300">Harshjoshi@9558</span></p>
+            </div>
+          </div>
+          
+          <p class="text-center text-gray-400 text-sm mt-6">Track • Focus • Achieve</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Dashboard Screen -->
+    <div id="dashboardScreen" class="screen">
+      <div class="p-4 space-y-4">
+        <!-- Header -->
+        <div class="glass rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-400 text-sm" id="greeting">Good morning,</p>
+              <h2 class="text-2xl font-bold text-white" id="userName">Student</h2>
+            </div>
+            <div class="text-right">
+              <p class="text-3xl font-bold text-white" id="liveClock">00:00</p>
+              <p class="text-gray-400 text-sm" id="currentDate">Today</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Stats Row -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="glass rounded-xl p-3 text-center card-3d">
+            <div class="text-2xl mb-1 fire-glow">🔥</div>
+            <p class="text-2xl font-bold text-white count-up" id="streakCount">0</p>
+            <p class="text-gray-400 text-xs">Day Streak</p>
+          </div>
+          <div class="glass rounded-xl p-3 text-center card-3d">
+            <div class="text-2xl mb-1">⭐</div>
+            <p class="text-2xl font-bold text-white count-up" id="xpCount">0</p>
+            <p class="text-gray-400 text-xs">XP Points</p>
+          </div>
+          <div class="glass rounded-xl p-3 text-center card-3d">
+            <div class="text-2xl mb-1">📚</div>
+            <p class="text-2xl font-bold text-white count-up" id="tasksDone">0</p>
+            <p class="text-gray-400 text-xs">Tasks Done</p>
+          </div>
+        </div>
+        
+        <!-- Level Progress -->
+        <div class="glass rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-white font-semibold">Level <span id="currentLevel">1</span></span>
+            <span class="text-gray-400 text-sm"><span id="xpProgress">0</span>/100 XP</span>
+          </div>
+          <div class="h-3 bg-white/10 rounded-full overflow-hidden">
+            <div id="levelProgressBar" class="h-full level-bar rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="navigateTo('timerScreen')" class="ripple glass rounded-xl p-4 text-left hover:bg-white/20 transition">
+            <div class="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center mb-2">
+              <span class="text-xl">⏱️</span>
+            </div>
+            <p class="text-white font-semibold">Start Timer</p>
+            <p class="text-gray-400 text-sm">Focus session</p>
+          </button>
+          <button onclick="navigateTo('tasksScreen')" class="ripple glass rounded-xl p-4 text-left hover:bg-white/20 transition">
+            <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center mb-2">
+              <span class="text-xl">✅</span>
+            </div>
+            <p class="text-white font-semibold">Tasks</p>
+            <p class="text-gray-400 text-sm"><span id="pendingTasks">0</span> pending</p>
+          </button>
+          <button onclick="navigateTo('notesScreen')" class="ripple glass rounded-xl p-4 text-left hover:bg-white/20 transition">
+            <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center mb-2">
+              <span class="text-xl">📝</span>
+            </div>
+            <p class="text-white font-semibold">Notes</p>
+            <p class="text-gray-400 text-sm"><span id="notesCount">0</span> notes</p>
+          </button>
+          <button onclick="navigateTo('aiScreen')" class="ripple glass rounded-xl p-4 text-left hover:bg-white/20 transition">
+            <div class="w-10 h-10 rounded-lg bg-pink-500/20 flex items-center justify-center mb-2">
+              <span class="text-xl">🤖</span>
+            </div>
+            <p class="text-white font-semibold">AI Assistant</p>
+            <p class="text-gray-400 text-sm">Get help</p>
+          </button>
+        </div>
+        
+        <!-- Weekly Summary -->
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-white font-semibold mb-3">Weekly Study Summary</h3>
+          <div class="flex justify-between items-end h-24" id="weeklyChart">
+            <!-- Generated by JS -->
+          </div>
+          <div class="flex justify-between mt-2 text-xs text-gray-400">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+        </div>
+        
+        <!-- Motivational Quote -->
+        <div class="glass rounded-2xl p-4 text-center">
+          <p class="text-gray-400 text-sm mb-1">💡 Daily Motivation</p>
+          <p class="text-white italic" id="motivationalQuote">"The secret of getting ahead is getting started."</p>
+          <button onclick="generateQuote()" class="text-xs accent-text mt-2 hover:underline">New Quote →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tasks Screen -->
+    <div id="tasksScreen" class="screen">
+      <div class="p-4 space-y-4">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-bold text-white">Task Manager</h2>
+          <div class="flex gap-2">
+            <button onclick="generateTaskLink()" class="px-3 py-1 rounded-lg bg-green-500/20 text-green-400 text-sm hover:bg-green-500/30 transition">Share</button>
+            <button onclick="clearAllTasks()" class="px-3 py-1 rounded-lg bg-red-500/20 text-red-400 text-sm hover:bg-red-500/30 transition">Clear</button>
+            <button onclick="logout()" class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 text-sm hover:bg-white/20 transition">Logout</button>
+          </div>
+        </div>
+        
+        <!-- Share Link Display -->
+        <div id="taskShareContainer" class="hidden data-link-container">
+          <p class="text-gray-300 text-sm font-semibold">📤 Share Your Tasks</p>
+          <div class="data-link-box">
+            <span id="taskShareLink" style="flex: 1; margin-right: 8px;"></span>
+            <button class="copy-btn" onclick="copyToClipboard('taskShareLink')">Copy</button>
+          </div>
+          <p class="text-xs text-gray-400 mt-2">Anyone with this link can view your tasks</p>
+        </div>
+        
+        <!-- Search & Filter -->
+        <div class="glass rounded-xl p-3 space-y-3">
+          <input type="text" id="taskSearch" placeholder="Search tasks..." 
+            class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white placeholder-gray-400 input-focus text-sm">
+          <div class="flex gap-2">
+            <button onclick="filterTasks('all')" class="task-filter flex-1 py-2 rounded-lg bg-white/20 text-white text-sm transition" data-filter="all">All</button>
+            <button onclick="filterTasks('pending')" class="task-filter flex-1 py-2 rounded-lg bg-white/10 text-gray-300 text-sm transition" data-filter="pending">Pending</button>
+            <button onclick="filterTasks('completed')" class="task-filter flex-1 py-2 rounded-lg bg-white/10 text-gray-300 text-sm transition" data-filter="completed">Done</button>
+          </div>
+        </div>
+        
+        <!-- Task Stats -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="glass rounded-lg p-2">
+            <p class="text-xl font-bold text-white" id="totalTasksCount">0</p>
+            <p class="text-gray-400 text-xs">Total</p>
+          </div>
+          <div class="glass rounded-lg p-2">
+            <p class="text-xl font-bold text-green-400" id="completedTasksCount">0</p>
+            <p class="text-gray-400 text-xs">Done</p>
+          </div>
+          <div class="glass rounded-lg p-2">
+            <p class="text-xl font-bold text-yellow-400" id="pendingTasksCount">0</p>
+            <p class="text-gray-400 text-xs">Pending</p>
+          </div>
+        </div>
+        
+        <!-- Task List -->
+        <div id="taskList" class="space-y-2">
+          <!-- Tasks rendered by JS -->
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyTaskState" class="glass rounded-2xl p-8 text-center hidden">
+          <div class="text-5xl mb-4">📋</div>
+          <p class="text-white font-semibold">No tasks yet</p>
+          <p class="text-gray-400 text-sm">Add your first task to get started!</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Notes Screen -->
+    <div id="notesScreen" class="screen">
+      <div class="p-4 space-y-4">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-bold text-white">Notes</h2>
+          <div class="flex gap-2">
+            <button onclick="generateNoteLink()" class="px-3 py-1 rounded-lg bg-green-500/20 text-green-400 text-sm hover:bg-green-500/30 transition">Share</button>
+            <button onclick="exportNotes()" class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 text-sm hover:bg-white/20 transition">Export</button>
+          </div>
+        </div>
+        
+        <!-- Share Link Display -->
+        <div id="noteShareContainer" class="hidden data-link-container">
+          <p class="text-gray-300 text-sm font-semibold">📤 Share Your Notes</p>
+          <div class="data-link-box">
+            <span id="noteShareLink" style="flex: 1; margin-right: 8px;"></span>
+            <button class="copy-btn" onclick="copyToClipboard('noteShareLink')">Copy</button>
+          </div>
+          <p class="text-xs text-gray-400 mt-2">Anyone with this link can view your notes</p>
+        </div>
+        
+        <!-- Search -->
+        <input type="text" id="noteSearch" placeholder="Search notes..." 
+          class="w-full px-4 py-3 rounded-xl glass text-white placeholder-gray-400 input-focus">
+        
+        <!-- Tags -->
+        <div class="flex gap-2 overflow-x-auto pb-2" id="tagFilters">
+          <button onclick="filterNotesByTag('all')" class="tag-filter tag px-3 py-1 rounded-full bg-white/20 text-white text-sm whitespace-nowrap" data-tag="all">All</button>
+        </div>
+        
+        <!-- Notes Grid -->
+        <div id="notesList" class="grid grid-cols-2 gap-3">
+          <!-- Notes rendered by JS -->
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyNoteState" class="glass rounded-2xl p-8 text-center hidden">
+          <div class="text-5xl mb-4">📝</div>
+          <p class="text-white font-semibold">No notes yet</p>
+          <p class="text-gray-400 text-sm">Create your first note!</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Timer Screen -->
+    <div id="timerScreen" class="screen">
+      <div class="p-4 space-y-4">
+        <!-- Header -->
+        <div class="text-center">
+          <h2 class="text-2xl font-bold text-white">Study Timer</h2>
+          <p class="text-gray-400">Stay focused, achieve more</p>
+        </div>
+        
+        <!-- Timer Display -->
+        <div class="flex justify-center py-8">
+          <div class="relative" id="timerContainer">
+            <svg class="w-64 h-64 progress-ring">
+              <circle cx="128" cy="128" r="120" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+              <circle id="timerProgress" cx="128" cy="128" r="120" fill="none" stroke="url(#timerGradient)" stroke-width="8" 
+                stroke-linecap="round" stroke-dasharray="754" stroke-dashoffset="0"/>
+              <defs>
+                <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#6366f1"/>
+                  <stop offset="100%" style="stop-color:#ec4899"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <p class="text-5xl font-bold text-white" id="timerDisplay">25:00</p>
+              <p class="text-gray-400" id="timerLabel">Focus Time</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Time Presets -->
+        <div class="flex justify-center gap-3">
+          <button onclick="setTimerPreset(15)" class="timer-preset px-4 py-2 rounded-lg glass text-white text-sm hover:bg-white/20 transition">15m</button>
+          <button onclick="setTimerPreset(25)" class="timer-preset px-4 py-2 rounded-lg glass text-white text-sm hover:bg-white/20 transition active-preset">25m</button>
+          <button onclick="setTimerPreset(45)" class="timer-preset px-4 py-2 rounded-lg glass text-white text-sm hover:bg-white/20 transition">45m</button>
+          <button onclick="setTimerPreset(60)" class="timer-preset px-4 py-2 rounded-lg glass text-white text-sm hover:bg-white/20 transition">60m</button>
+        </div>
+        
+        <!-- Custom Time -->
+        <div class="glass rounded-xl p-3 flex items-center gap-3">
+          <span class="text-gray-400 text-sm">Custom:</span>
+          <input type="number" id="customMinutes" min="1" max="120" placeholder="Min" 
+            class="flex-1 px-3 py-2 rounded-lg bg-white/10 text-white text-center input-focus">
+          <button onclick="setCustomTime()" class="px-4 py-2 rounded-lg accent-bg text-white text-sm">Set</button>
+        </div>
+        
+        <!-- Controls -->
+        <div class="flex justify-center gap-4">
+          <button id="timerStartBtn" onclick="toggleTimer()" class="ripple w-16 h-16 rounded-full accent-bg text-white flex items-center justify-center text-2xl hover:opacity-90 transition">
+            ▶
+          </button>
+          <button onclick="resetTimer()" class="w-16 h-16 rounded-full glass text-white flex items-center justify-center text-xl hover:bg-white/20 transition">
+            ↺
+          </button>
+        </div>
+        
+        <!-- Stats -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass rounded-xl p-4 text-center">
+            <p class="text-3xl font-bold text-white" id="sessionsToday">0</p>
+            <p class="text-gray-400 text-sm">Sessions Today</p>
+          </div>
+          <div class="glass rounded-xl p-4 text-center">
+            <p class="text-3xl font-bold text-white" id="totalStudyTime">0h</p>
+            <p class="text-gray-400 text-sm">Total Study Time</p>
+          </div>
+        </div>
+        
+        <!-- Session History -->
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-white font-semibold mb-3">Recent Sessions</h3>
+          <div id="sessionHistory" class="space-y-2 max-h-32 overflow-y-auto">
+            <!-- Session history rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- AI Assistant Screen -->
+    <div id="aiScreen" class="screen">
+      <div class="h-full flex flex-col">
+        <!-- Header -->
+        <div class="p-4 glass">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full accent-bg flex items-center justify-center">
+              <span class="text-xl">🤖</span>
+            </div>
+            <div>
+              <h2 class="text-white font-semibold">Study AI Assistant</h2>
+              <p class="text-green-400 text-sm">● Online</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Chat Messages -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3" style="padding-bottom: 100px;">
+          <!-- Chat messages rendered by JS -->
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="p-2 flex gap-2 overflow-x-auto">
+          <button onclick="sendQuickMessage('Give me a study tip')" class="px-3 py-1 rounded-full glass text-white text-xs whitespace-nowrap hover:bg-white/20 transition">💡 Study Tip</button>
+          <button onclick="sendQuickMessage('Generate a quiz')" class="px-3 py-1 rounded-full glass text-white text-xs whitespace-nowrap hover:bg-white/20 transition">📝 Quiz Me</button>
+          <button onclick="sendQuickMessage('Motivate me')" class="px-3 py-1 rounded-full glass text-white text-xs whitespace-nowrap hover:bg-white/20 transition">🔥 Motivate</button>
+          <button onclick="sendQuickMessage('Create study plan')" class="px-3 py-1 rounded-full glass text-white text-xs whitespace-nowrap hover:bg-white/20 transition">📅 Study Plan</button>
+        </div>
+        
+        <!-- Input -->
+        <div class="p-4 glass">
+          <div class="flex gap-2">
+            <input type="text" id="chatInput" placeholder="Ask me anything..." 
+              class="flex-1 px-4 py-3 rounded-xl bg-white/10 text-white placeholder-gray-400 input-focus">
+            <button onclick="sendMessage()" class="px-4 rounded-xl accent-bg text-white hover:opacity-90 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Analytics Screen -->
+    <div id="analyticsScreen" class="screen">
+      <div class="p-4 space-y-4">
+        <!-- Header -->
+        <h2 class="text-2xl font-bold text-white">Analytics</h2>
+        
+        <!-- Productivity Score -->
+        <div class="glass rounded-2xl p-4 text-center">
+          <p class="text-gray-400 text-sm mb-2">Productivity Score</p>
+          <div class="relative inline-block">
+            <svg class="w-32 h-32 progress-ring">
+              <circle cx="64" cy="64" r="56" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+              <circle id="productivityRing" cx="64" cy="64" r="56" fill="none" stroke="#22c55e" stroke-width="8" 
+                stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <p class="text-3xl font-bold text-white" id="productivityScore">0</p>
+            </div>
+          </div>
+          <p class="text-gray-400 text-sm mt-2" id="productivityLabel">Keep going!</p>
+        </div>
+        
+        <!-- Weekly Chart -->
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-white font-semibold mb-3">Study Hours This Week</h3>
+          <canvas id="analyticsChart" class="w-full" height="150"></canvas>
+        </div>
+        
+        <!-- Performance Metrics -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass rounded-xl p-4">
+            <p class="text-gray-400 text-sm">Avg Session</p>
+            <p class="text-2xl font-bold text-white" id="avgSession">0m</p>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <p class="text-gray-400 text-sm">Best Day</p>
+            <p class="text-2xl font-bold text-white" id="bestDay">-</p>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <p class="text-gray-400 text-sm">Task Rate</p>
+            <p class="text-2xl font-bold text-white" id="taskCompletionRate">0%</p>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <p class="text-gray-400 text-sm">XP Earned</p>
+            <p class="text-2xl font-bold text-white" id="totalXPEarned">0</p>
+          </div>
+        </div>
+        
+        <!-- Heatmap -->
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-white font-semibold mb-3">Activity Heatmap</h3>
+          <div id="heatmap" class="grid grid-cols-7 gap-1">
+            <!-- Heatmap cells rendered by JS -->
+          </div>
+          <div class="flex justify-between mt-2 text-xs text-gray-400">
+            <span>Less</span>
+            <div class="flex gap-1">
+              <div class="w-3 h-3 rounded-sm bg-white/10"></div>
+              <div class="w-3 h-3 rounded-sm bg-green-900/50"></div>
+              <div class="w-3 h-3 rounded-sm bg-green-700/70"></div>
+              <div class="w-3 h-3 rounded-sm bg-green-500"></div>
+            </div>
+            <span>More</span>
+          </div>
+        </div>
+        
+        <!-- Subject Progress -->
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-white font-semibold mb-3">Subject Focus</h3>
+          <div id="subjectProgress" class="space-y-3">
+            <!-- Subject progress rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Settings Screen -->
+    <div id="settingsScreen" class="screen">
+      <div class="p-4 space-y-4">
+        <!-- Header -->
+        <div class="flex items-center justify-between">
+          <h2 class="text-2xl font-bold text-white">Settings</h2>
+          <button onclick="logout()" class="px-3 py-1 rounded-lg bg-red-500/20 text-red-400 text-sm hover:bg-red-500/30 transition">
+            Logout
+          </button>
+        </div>
+        
+        <!-- Profile -->
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-white font-semibold mb-3">Profile</h3>
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-full accent-bg flex items-center justify-center text-2xl">
+              👤
+            </div>
+            <div class="flex-1">
+              <input type="text" id="settingsUsername" placeholder="Your name" 
+                class="w-full px-4 py-2 rounded-lg bg-white/10 text-white placeholder-gray-400 input-focus">
+            </div>
+          </div>
+          <button onclick="updateUsername()" class="w-full mt-3 py-2 rounded-lg accent-bg text-white text-sm hover:opacity-90 transition">
+            Update Name
+          </button>
+        </div>
+        
+        <!-- Appearance -->
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-white font-semibold mb-3">Appearance</h3>
+          
+          <!-- Theme Toggle -->
+          <div class="flex items-center justify-between py-2">
+            <span class="text-gray-300">Dark Mode</span>
+            <button id="themeToggle" onclick="toggleTheme()" class="w-12 h-6 rounded-full bg-white/20 relative transition">
+              <div id="themeToggleKnob" class="w-5 h-5 rounded-full bg-white absolute top-0.5 left-0.5 transition-all"></div>
+            </button>
+          </div>
+          
+          <!-- Accent Colors -->
+          <div class="py-2">
+            <span class="text-gray-300 block mb-2">Accent Color</span>
+            <div class="flex gap-2">
+              <button onclick="setAccentColor('#6366f1')" class="w-8 h-8 rounded-full bg-indigo-500 ring-2 ring-transparent hover:ring-white transition accent-option" data-color="#6366f1"></button>
+              <button onclick="setAccentColor('#ec4899')" class="w-8 h-8 rounded-full bg-pink-500 ring-2 ring-transparent hover:ring-white transition accent-option" data-color="#ec4899"></button>
+              <button onclick="setAccentColor('#22c55e')" class="w-8 h-8 rounded-full bg-green-500 ring-2 ring-transparent hover:ring-white transition accent-option" data-color="#22c55e"></button>
+              <button onclick="setAccentColor('#f59e0b')" class="w-8 h-8 rounded-full bg-amber-500 ring-2 ring-transparent hover:ring-white transition accent-option" data-color="#f59e0b"></button>
+              <button onclick="setAccentColor('#06b6d4')" class="w-8 h-8 rounded-full bg-cyan-500 ring-2 ring-transparent hover:ring-white transition accent-option" data-color="#06b6d4"></button>
+            </div>
+          </div>
+          
+          <!-- Animations Toggle -->
+          <div class="flex items-center justify-between py-2">
+            <span class="text-gray-300">Animations</span>
+            <button id="animToggle" onclick="toggleAnimations()" class="w-12 h-6 rounded-full bg-indigo-500 relative transition">
+              <div id="animToggleKnob" class="w-5 h-5 rounded-full bg-white absolute top-0.5 right-0.5 transition-all"></div>
+            </button>
+          </div>
+        </div>
+        
+        <!-- Data Management -->
+        <div class="glass rounded-2xl p-4">
+          <h3 class="text-white font-semibold mb-3">Data Management</h3>
+          
+          <div class="space-y-2">
+            <button onclick="exportAllData()" class="w-full py-3 rounded-lg bg-white/10 text-white text-sm hover:bg-white/20 transition flex items-center justify-center gap-2">
+              <span>📤</span> Export All Data
+            </button>
+            <label class="w-full py-3 rounded-lg bg-white/10 text-white text-sm hover:bg-white/20 transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>📥</span> Import Data
+              <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+            </label>
+            <button onclick="confirmResetData()" id="resetDataBtn" class="w-full py-3 rounded-lg bg-red-500/20 text-red-400 text-sm hover:bg-red-500/30 transition flex items-center justify-center gap-2">
+              <span>🗑️</span> Reset All Data
+            </button>
+          </div>
+        </div>
+        
+        <!-- About -->
+        <div class="glass rounded-2xl p-4 text-center">
+          <p class="text-gray-400 text-sm">Study Dashboard Pro v1.0</p>
+          <p class="text-gray-500 text-xs mt-1">Made with ❤️ for students</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav glass">
+      <div class="flex justify-around py-2">
+        <button onclick="navigateTo('dashboardScreen')" class="nav-item flex flex-col items-center px-3 py-1" data-screen="dashboardScreen">
+          <span class="nav-icon text-xl transition">🏠</span>
+          <span class="text-xs text-gray-400 mt-1">Home</span>
+        </button>
+        <button onclick="navigateTo('tasksScreen')" class="nav-item flex flex-col items-center px-3 py-1" data-screen="tasksScreen">
+          <span class="nav-icon text-xl transition">✅</span>
+          <span class="text-xs text-gray-400 mt-1">Tasks</span>
+        </button>
+        <button onclick="navigateTo('timerScreen')" class="nav-item flex flex-col items-center px-3 py-1" data-screen="timerScreen">
+          <span class="nav-icon text-xl transition">⏱️</span>
+          <span class="text-xs text-gray-400 mt-1">Timer</span>
+        </button>
+        <button onclick="navigateTo('analyticsScreen')" class="nav-item flex flex-col items-center px-3 py-1" data-screen="analyticsScreen">
+          <span class="nav-icon text-xl transition">📊</span>
+          <span class="text-xs text-gray-400 mt-1">Stats</span>
+        </button>
+        <button onclick="navigateTo('settingsScreen')" class="nav-item flex flex-col items-center px-3 py-1" data-screen="settingsScreen">
+          <span class="nav-icon text-xl transition">⚙️</span>
+          <span class="text-xs text-gray-400 mt-1">Settings</span>
+        </button>
+      </div>
+    </nav>
+    
+    <!-- FAB -->
+    <button id="fab" onclick="handleFAB()" class="fab w-14 h-14 rounded-full accent-bg text-white text-2xl shadow-lg flex items-center justify-center hover:opacity-90 transition hidden">
+      +
+    </button>
+    
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal-overlay">
+      <div class="h-full flex items-center justify-center p-4">
+        <div class="modal-content glass rounded-2xl p-6 w-full max-w-md">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-white" id="taskModalTitle">Add Task</h3>
+            <button onclick="closeTaskModal()" class="text-gray-400 hover:text-white transition text-2xl">&times;</button>
+          </div>
+          <div class="space-y-4">
+            <input type="text" id="taskTitleInput" placeholder="Task title" 
+              class="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-gray-400 input-focus">
+            <textarea id="taskDescInput" placeholder="Description (optional)" rows="2"
+              class="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-gray-400 input-focus resize-none"></textarea>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-gray-400 text-sm block mb-1">Priority</label>
+                <select id="taskPriority" class="w-full px-4 py-2 rounded-lg bg-white/10 text-white input-focus">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-gray-400 text-sm block mb-1">Deadline</label>
+                <input type="date" id="taskDeadline" class="w-full px-4 py-2 rounded-lg bg-white/10 text-white input-focus">
+              </div>
+            </div>
+            <input type="hidden" id="editingTaskId">
+            <button onclick="saveTask()" class="w-full py-3 rounded-xl accent-bg text-white font-semibold hover:opacity-90 transition">
+              Save Task
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Note Modal -->
+    <div id="noteModal" class="modal-overlay">
+      <div class="h-full flex items-center justify-center p-4">
+        <div class="modal-content glass rounded-2xl p-6 w-full max-w-md">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-white" id="noteModalTitle">Add Note</h3>
+            <button onclick="closeNoteModal()" class="text-gray-400 hover:text-white transition text-2xl">&times;</button>
+          </div>
+          <div class="space-y-4">
+            <input type="text" id="noteTitleInput" placeholder="Note title" 
+              class="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-gray-400 input-focus">
+            <textarea id="noteContentInput" placeholder="Write your note..." rows="6"
+              class="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-gray-400 input-focus resize-none"></textarea>
+            <div class="flex justify-between text-sm text-gray-400">
+              <span id="charCount">0 characters</span>
+              <span id="wordCount">0 words</span>
+            </div>
+            <div>
+              <label class="text-gray-400 text-sm block mb-1">Tags (comma separated)</label>
+              <input type="text" id="noteTagsInput" placeholder="study, important, math" 
+                class="w-full px-4 py-3 rounded-xl bg-white/10 text-white placeholder-gray-400 input-focus">
+            </div>
+            <input type="hidden" id="editingNoteId">
+            <button onclick="saveNote()" class="w-full py-3 rounded-xl accent-bg text-white font-semibold hover:opacity-90 transition">
+              Save Note
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal-overlay">
+      <div class="h-full flex items-center justify-center p-4">
+        <div class="modal-content glass rounded-2xl p-6 w-full max-w-sm text-center">
+          <div class="text-5xl mb-4">⚠️</div>
+          <h3 class="text-xl font-bold text-white mb-2" id="confirmTitle">Are you sure?</h3>
+          <p class="text-gray-400 mb-6" id="confirmMessage">This action cannot be undone.</p>
+          <div class="flex gap-3">
+            <button onclick="closeConfirmModal()" class="flex-1 py-3 rounded-xl bg-white/10 text-white font-semibold hover:bg-white/20 transition">
+              Cancel
+            </button>
+            <button onclick="executeConfirmAction()" class="flex-1 py-3 rounded-xl bg-red-500 text-white font-semibold hover:bg-red-600 transition">
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Toast -->
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-xl glass text-white text-sm opacity-0 transition-all duration-300 z-50 pointer-events-none">
+      <span id="toastMessage">Message</span>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // SECURE CREDENTIALS
+    // ============================================
+    const VALID_CREDENTIALS = {
+      username: 'Harshjsohi123',
+      password: 'Harshjoshi@9558'
+    };
+
+    // ============================================
+    // SECURITY STATE
+    // ============================================
+    let securityState = {
+      failedAttempts: 0,
+      isLocked: false,
+      lockStartTime: null,
+      photosCapture: 0,
+      lockDuration: 5 * 60 * 1000 // 5 minutes
+    };
+
+    // ============================================
+    // STATE MANAGEMENT SYSTEM
+    // ============================================
+    const AppState = {
+      user: {
+        name: 'Student',
+        loggedIn: false
+      },
+      stats: {
+        xp: 0,
+        level: 1,
+        streak: 0,
+        lastActive: null
+      },
+      tasks: [],
+      notes: [],
+      timer: {
+        duration: 25 * 60,
+        remaining: 25 * 60,
+        isRunning: false,
+        sessions: [],
+        totalMinutes: 0
+      },
+      chat: [],
+      settings: {
+        darkMode: true,
+        accentColor: '#6366f1',
+        animations: true
+      },
+      analytics: {
+        weeklyData: [0, 0, 0, 0, 0, 0, 0],
+        subjects: {}
+      },
+      currentScreen: 'loginScreen',
+      currentFilter: 'all',
+      currentNoteTag: 'all'
+    };
+
+    const observers = [];
+    function subscribe(callback) {
+      observers.push(callback);
+    }
+    function notify() {
+      observers.forEach(cb => cb(AppState));
+    }
+
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+
+    // ============================================
+    // SECURITY: LOGIN ATTEMPT TRACKING
+    // ============================================
+    function recordFailedAttempt() {
+      securityState.failedAttempts++;
+      
+      const attemptWarning = document.getElementById('attemptWarning');
+      const attemptCount = document.getElementById('attemptCount');
+      
+      if (securityState.failedAttempts >= 1) {
+        attemptWarning.classList.remove('hidden');
+        attemptCount.textContent = securityState.failedAttempts;
+      }
+
+      if (securityState.failedAttempts >= 3) {
+        lockAccount();
+      }
+      
+      saveSecurityState();
+    }
+
+    function resetFailedAttempts() {
+      securityState.failedAttempts = 0;
+      document.getElementById('attemptWarning').classList.add('hidden');
+      saveSecurityState();
+    }
+
+    // ============================================
+    // SECURITY: ACCOUNT LOCK
+    // ============================================
+    function lockAccount() {
+      securityState.isLocked = true;
+      securityState.lockStartTime = Date.now();
+      securityState.photosCapture = 0;
+      
+      showLockScreen();
+      startSecurityTimer();
+      startCameraCapture();
+      
+      saveSecurityState();
+    }
+
+    function showLockScreen() {
+      document.getElementById('loginScreen').classList.remove('active');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      
+      // Hide login UI
+      document.querySelectorAll('.screen:not(#lockScreen)').forEach(s => {
+        s.classList.remove('active');
+      });
+    }
+
+    function hideLockScreen() {
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.add('active');
+      resetFailedAttempts();
+      securityState.photosCapture = 0;
+    }
+
+    function startSecurityTimer() {
+      const timerEl = document.getElementById('lockTimer');
+      const minutesEl = document.getElementById('lockMinutes');
+      
+      const updateTimer = () => {
+        const elapsed = Date.now() - securityState.lockStartTime;
+        const remaining = Math.max(0, securityState.lockDuration - elapsed);
+        
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+        
+        timerEl.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        minutesEl.textContent = minutes;
+        
+        if (remaining <= 0) {
+          unlockAccount();
+        } else {
+          setTimeout(updateTimer, 1000);
+        }
+      };
+      
+      updateTimer();
+    }
+
+    function unlockAccount() {
+      securityState.isLocked = false;
+      securityState.failedAttempts = 0;
+      hideLockScreen();
+      showToast('✅ Account unlocked! Please try again.');
+      saveSecurityState();
+    }
+
+    // ============================================
+    // SECURITY: CAMERA SIMULATION
+    // ============================================
+    function startCameraCapture() {
+      const cameraFrame = document.querySelector('.camera-frame');
+      const placeholder = document.getElementById('cameraPlaceholder');
+      
+      // Simulate camera captures with clicks
+      cameraFrame.style.cursor = 'pointer';
+      cameraFrame.onclick = () => capturePhoto();
+    }
+
+    function capturePhoto() {
+      securityState.photosCapture++;
+      const photoCount = document.getElementById('photoCount');
+      photoCount.textContent = securityState.photosCapture;
+      
+      // Visual feedback
+      const placeholder = document.getElementById('cameraPlaceholder');
+      placeholder.style.transform = 'scale(0.9)';
+      
+      setTimeout(() => {
+        placeholder.style.transform = 'scale(1)';
+      }, 200);
+      
+      showToast(`📸 Photo ${securityState.photosCapture}/2 captured!`);
+      
+      if (securityState.photosCapture >= 2) {
+        document.querySelector('.camera-frame').onclick = null;
+        document.querySelector('.camera-frame').style.cursor = 'default';
+        showToast('✅ Security verification complete!');
+      }
+      
+      saveSecurityState();
+    }
+
+    // ============================================
+    // CONFIG MANAGEMENT
+    // ============================================
+    const defaultConfig = {
+      welcome_title: 'Welcome back',
+      app_title: 'Study Dashboard Pro'
+    };
+
+    let config = { ...defaultConfig };
+
+    function applyConfig(cfg) {
+      config = { ...defaultConfig, ...cfg };
+      
+      const appTitle = document.getElementById('appTitle');
+      if (appTitle) appTitle.textContent = config.app_title;
+    }
+
+    // ============================================
+    // PARTICLES CANVAS
+    // ============================================
+    function initParticles() {
+      const canvas = document.getElementById('particles');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let animationsEnabled = AppState.settings.animations;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function createParticles() {
+        particles = [];
+        const count = Math.floor((canvas.width * canvas.height) / 15000);
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: (Math.random() - 0.5) * 0.5,
+            size: Math.random() * 2 + 1,
+            opacity: Math.random() * 0.5 + 0.1
+          });
+        }
+      }
+
+      function animate() {
+        if (!AppState.settings.animations) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          requestAnimationFrame(animate);
+          return;
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+          if (p.y < 0) p.y = canvas.height;
+          if (p.y > canvas.height) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
+          ctx.fill();
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      resize();
+      createParticles();
+      animate();
+
+      window.addEventListener('resize', () => {
+        resize();
+        createParticles();
+      });
+    }
+
+    // ============================================
+    // NAVIGATION
+    // ============================================
+    let currentScreen = 'loginScreen';
+
+    function navigateTo(screenId) {
+      if (!AppState.user.loggedIn) {
+        showToast('Please login first');
+        return;
+      }
+
+      if (screenId === currentScreen) return;
+
+      const oldScreen = document.getElementById(currentScreen);
+      const newScreen = document.getElementById(screenId);
+
+      if (oldScreen) {
+        oldScreen.classList.remove('active');
+        oldScreen.classList.add('exit-left');
+      }
+
+      if (newScreen) {
+        newScreen.classList.add('active');
+      }
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.screen === screenId) {
+          item.classList.add('active');
+        }
+      });
+
+      const fab = document.getElementById('fab');
+      if (screenId === 'tasksScreen' || screenId === 'notesScreen') {
+        fab.classList.remove('hidden');
+      } else {
+        fab.classList.add('hidden');
+      }
+
+      currentScreen = screenId;
+      AppState.currentScreen = screenId;
+
+      if (screenId === 'dashboardScreen') updateDashboard();
+      if (screenId === 'analyticsScreen') updateAnalytics();
+      if (screenId === 'tasksScreen') renderTasks();
+      if (screenId === 'notesScreen') renderNotes();
+
+      setTimeout(() => {
+        if (oldScreen) oldScreen.classList.remove('exit-left');
+      }, 400);
+    }
+
+    function handleFAB() {
+      if (currentScreen === 'tasksScreen') {
+        openTaskModal();
+      } else if (currentScreen === 'notesScreen') {
+        openNoteModal();
+      }
+    }
+
+    // ============================================
+    // CLOCK & GREETING
+    // ============================================
+    function updateClock() {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = now.getMinutes().toString().padStart(2, '0');
+      const timeStr = `${hours.toString().padStart(2, '0')}:${minutes}`;
+      
+      const clockEl = document.getElementById('liveClock');
+      if (clockEl) clockEl.textContent = timeStr;
+      
+      const options = { weekday: 'long', month: 'short', day: 'numeric' };
+      const dateEl = document.getElementById('currentDate');
+      if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', options);
+
+      let greeting = config.welcome_title;
+      if (hours < 12) greeting = 'Good morning,';
+      else if (hours < 17) greeting = 'Good afternoon,';
+      else greeting = 'Good evening,';
+      
+      const greetEl = document.getElementById('greeting');
+      if (greetEl) greetEl.textContent = greeting;
+    }
+
+    // ============================================
+    // LOGIN & AUTHENTICATION
+    // ============================================
+    function togglePasswordVisibility() {
+      const input = document.getElementById('passwordInput');
+      const icon = document.getElementById('eyeIcon');
+      
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-4.803m5.604-1.888A3.375 3.375 0 0019.5 12c0 1.657-.672 3.157-1.757 4.243A4.492 4.492 0 0015 13.5H9m0 0l-2.829-2.829m2.829 2.829L9 9"/>';
+      } else {
+        input.type = 'password';
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>';
+      }
+    }
+
+    function validateLogin() {
+      const username = document.getElementById('usernameInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      
+      const usernameError = document.getElementById('usernameError');
+      const passwordError = document.getElementById('passwordError');
+      const loginError = document.getElementById('loginError');
+      
+      usernameError.classList.remove('show');
+      passwordError.classList.remove('show');
+      loginError.classList.remove('show');
+      
+      let isValid = true;
+      
+      if (username !== VALID_CREDENTIALS.username) {
+        usernameError.classList.add('show');
+        isValid = false;
+      }
+      
+      if (password !== VALID_CREDENTIALS.password) {
+        passwordError.classList.add('show');
+        isValid = false;
+      }
+      
+      if (!isValid) {
+        loginError.textContent = '❌ Incorrect username or password';
+        loginError.classList.add('show');
+        recordFailedAttempt();
+        return false;
+      }
+      
+      return true;
+    }
+
+    function login() {
+      if (securityState.isLocked) {
+        showToast('❌ Account is locked! Please wait...');
+        return;
+      }
+
+      if (!validateLogin()) {
+        return;
+      }
+
+      const name = document.getElementById('usernameInput').value.trim() || 'Student';
+      AppState.user.name = name;
+      AppState.user.loggedIn = true;
+      
+      checkStreak();
+      
+      saveState();
+      
+      document.getElementById('userName').textContent = name;
+      document.getElementById('settingsUsername').value = name;
+      
+      navigateTo('dashboardScreen');
+      
+      addAIMessage(`Hello ${name}! 👋 I'm your study assistant. How can I help you today?`, 'ai');
+      
+      showToast(`Welcome back, ${name}! 🎉`);
+    }
+
+    function logout() {
+      showConfirmModal('Logout?', 'You will return to the login screen.', () => {
+        AppState.user.loggedIn = false;
+        
+        document.getElementById('usernameInput').value = '';
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('usernameError').classList.remove('show');
+        document.getElementById('passwordError').classList.remove('show');
+        document.getElementById('loginError').classList.remove('show');
+        
+        const loginScreen = document.getElementById('loginScreen');
+        const currentScreenEl = document.getElementById(currentScreen);
+        
+        if (currentScreenEl) {
+          currentScreenEl.classList.remove('active');
+        }
+        
+        loginScreen.classList.add('active');
+        currentScreen = 'loginScreen';
+        
+        saveState();
+        showToast('Logged out successfully');
+      });
+    }
+
+    function checkStreak() {
+      const today = new Date().toDateString();
+      const lastActive = AppState.stats.lastActive;
+
+      if (!lastActive) {
+        AppState.stats.streak = 1;
+      } else {
+        const lastDate = new Date(lastActive);
+        const diff = Math.floor((new Date(today) - lastDate) / (1000 * 60 * 60 * 24));
+        
+        if (diff === 1) {
+          AppState.stats.streak++;
+        } else if (diff > 1) {
+          AppState.stats.streak = 1;
+        }
+      }
+      
+      AppState.stats.lastActive = today;
+    }
+
+    function updateUsername() {
+      const name = document.getElementById('settingsUsername').value.trim();
+      if (name) {
+        AppState.user.name = name;
+        document.getElementById('userName').textContent = name;
+        saveState();
+        showToast('Username updated!');
+      }
+    }
+
+    // ============================================
+    // XP & LEVEL SYSTEM
+    // ============================================
+    function addXP(amount) {
+      AppState.stats.xp += amount;
+      
+      const xpNeeded = AppState.stats.level * 100;
+      if (AppState.stats.xp >= xpNeeded) {
+        AppState.stats.xp -= xpNeeded;
+        AppState.stats.level++;
+        showToast(`🎉 Level Up! You're now level ${AppState.stats.level}!`);
+      }
+      
+      updateDashboard();
+      saveState();
+    }
+
+    function updateDashboard() {
+      document.getElementById('streakCount').textContent = AppState.stats.streak;
+      document.getElementById('xpCount').textContent = AppState.stats.xp;
+      document.getElementById('currentLevel').textContent = AppState.stats.level;
+      document.getElementById('xpProgress').textContent = AppState.stats.xp;
+      
+      const xpNeeded = AppState.stats.level * 100;
+      const progress = (AppState.stats.xp / xpNeeded) * 100;
+      document.getElementById('levelProgressBar').style.width = `${progress}%`;
+      
+      const completedTasks = AppState.tasks.filter(t => t.completed).length;
+      const pendingTasks = AppState.tasks.filter(t => !t.completed).length;
+      
+      document.getElementById('tasksDone').textContent = completedTasks;
+      document.getElementById('pendingTasks').textContent = pendingTasks;
+      document.getElementById('notesCount').textContent = AppState.notes.length;
+      
+      renderWeeklyChart();
+    }
+
+    // ============================================
+    // WEEKLY CHART
+    // ============================================
+    function renderWeeklyChart() {
+      const container = document.getElementById('weeklyChart');
+      const maxVal = Math.max(...AppState.analytics.weeklyData, 1);
+      
+      container.innerHTML = AppState.analytics.weeklyData.map((val, i) => {
+        const height = (val / maxVal) * 100;
+        const today = new Date().getDay();
+        const isToday = i === (today === 0 ? 6 : today - 1);
+        
+        return `
+          <div class="flex-1 flex flex-col items-center justify-end">
+            <div class="w-full rounded-t-lg transition-all duration-500 ${isToday ? 'accent-bg glow' : 'bg-white/20'}" 
+              style="height: ${Math.max(height, 5)}%"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ============================================
+    // MOTIVATIONAL QUOTES
+    // ============================================
+    const quotes = [
+      "The secret of getting ahead is getting started.",
+      "Education is the most powerful weapon.",
+      "The beautiful thing about learning is that no one can take it away from you.",
+      "Success is the sum of small efforts repeated day in and day out.",
+      "The only way to do great work is to love what you do.",
+      "Believe you can and you're halfway there.",
+      "Your limitation—it's only your imagination.",
+      "Push yourself, because no one else is going to do it for you.",
+      "Great things never come from comfort zones.",
+      "Dream it. Wish it. Do it.",
+      "Success doesn't just find you. You have to go out and get it.",
+      "The harder you work for something, the greater you'll feel when you achieve it."
+    ];
+
+    function generateQuote() {
+      const quote = quotes[Math.floor(Math.random() * quotes.length)];
+      document.getElementById('motivationalQuote').textContent = `"${quote}"`;
+    }
+
+    // ============================================
+    // DATA SHARING (Frontend-only)
+    // ============================================
+    function generateTaskLink() {
+      const tasksData = btoa(JSON.stringify(AppState.tasks));
+      const link = `${window.location.origin}${window.location.pathname}?tasks=${tasksData}`;
+      
+      document.getElementById('taskShareLink').textContent = link;
+      document.getElementById('taskShareContainer').classList.remove('hidden');
+      
+      showToast('📤 Share link generated! Copy and share with others.');
+    }
+
+    function generateNoteLink() {
+      const notesData = btoa(JSON.stringify(AppState.notes));
+      const link = `${window.location.origin}${window.location.pathname}?notes=${notesData}`;
+      
+      document.getElementById('noteShareLink').textContent = link;
+      document.getElementById('noteShareContainer').classList.remove('hidden');
+      
+      showToast('📤 Share link generated! Copy and share with others.');
+    }
+
+    function copyToClipboard(elementId) {
+      const element = document.getElementById(elementId);
+      const text = element.textContent;
+      
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('✅ Copied to clipboard!');
+      }).catch(() => {
+        showToast('Failed to copy');
+      });
+    }
+
+    // Check for shared data in URL
+    function checkSharedData() {
+      const params = new URLSearchParams(window.location.search);
+      
+      if (params.has('tasks')) {
+        try {
+          const tasksData = JSON.parse(atob(params.get('tasks')));
+          console.log('Shared tasks:', tasksData);
+          showToast('📥 Imported shared tasks!');
+        } catch (e) {
+          console.error('Failed to import tasks');
+        }
+      }
+      
+      if (params.has('notes')) {
+        try {
+          const notesData = JSON.parse(atob(params.get('notes')));
+          console.log('Shared notes:', notesData);
+          showToast('📥 Imported shared notes!');
+        } catch (e) {
+          console.error('Failed to import notes');
+        }
+      }
+    }
+
+    // ============================================
+    // TASK MANAGEMENT
+    // ============================================
+    function openTaskModal(taskId = null) {
+      const modal = document.getElementById('taskModal');
+      modal.classList.add('active');
+      
+      if (taskId) {
+        const task = AppState.tasks.find(t => t.id === taskId);
+        if (task) {
+          document.getElementById('taskModalTitle').textContent = 'Edit Task';
+          document.getElementById('taskTitleInput').value = task.title;
+          document.getElementById('taskDescInput').value = task.description || '';
+          document.getElementById('taskPriority').value = task.priority;
+          document.getElementById('taskDeadline').value = task.deadline || '';
+          document.getElementById('editingTaskId').value = taskId;
+        }
+      } else {
+        document.getElementById('taskModalTitle').textContent = 'Add Task';
+        document.getElementById('taskTitleInput').value = '';
+        document.getElementById('taskDescInput').value = '';
+        document.getElementById('taskPriority').value = 'medium';
+        document.getElementById('taskDeadline').value = '';
+        document.getElementById('editingTaskId').value = '';
+      }
+    }
+
+    function closeTaskModal() {
+      document.getElementById('taskModal').classList.remove('active');
+    }
+
+    function saveTask() {
+      const title = document.getElementById('taskTitleInput').value.trim();
+      if (!title) {
+        showToast('Please enter a task title');
+        return;
+      }
+
+      const editingId = document.getElementById('editingTaskId').value;
+      const taskData = {
+        title,
+        description: document.getElementById('taskDescInput').value.trim(),
+        priority: document.getElementById('taskPriority').value,
+        deadline: document.getElementById('taskDeadline').value,
+        completed: false
+      };
+
+      if (editingId) {
+        const index = AppState.tasks.findIndex(t => t.id === editingId);
+        if (index !== -1) {
+          AppState.tasks[index] = { ...AppState.tasks[index], ...taskData };
+          showToast('Task updated! ✏️');
+        }
+      } else {
+        taskData.id = Date.now().toString();
+        taskData.createdAt = new Date().toISOString();
+        AppState.tasks.unshift(taskData);
+        addXP(5);
+        showToast('Task added! ✅');
+      }
+
+      saveState();
+      renderTasks();
+      closeTaskModal();
+    }
+
+    function toggleTaskComplete(taskId) {
+      const task = AppState.tasks.find(t => t.id === taskId);
+      if (task) {
+        task.completed = !task.completed;
+        if (task.completed) {
+          addXP(10);
+          showToast('Great job! Task completed! 🎉');
+        }
+        saveState();
+        renderTasks();
+        updateDashboard();
+      }
+    }
+
+    function deleteTask(taskId) {
+      AppState.tasks = AppState.tasks.filter(t => t.id !== taskId);
+      saveState();
+      renderTasks();
+      updateDashboard();
+      showToast('Task deleted');
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('taskList');
+      const search = document.getElementById('taskSearch').value.toLowerCase();
+      
+      let tasks = [...AppState.tasks];
+      
+      if (AppState.currentFilter === 'completed') {
+        tasks = tasks.filter(t => t.completed);
+      } else if (AppState.currentFilter === 'pending') {
+        tasks = tasks.filter(t => !t.completed);
+      }
+      
+      if (search) {
+        tasks = tasks.filter(t => 
+          t.title.toLowerCase().includes(search) || 
+          (t.description && t.description.toLowerCase().includes(search))
+        );
+      }
+
+      document.getElementById('totalTasksCount').textContent = AppState.tasks.length;
+      document.getElementById('completedTasksCount').textContent = AppState.tasks.filter(t => t.completed).length;
+      document.getElementById('pendingTasksCount').textContent = AppState.tasks.filter(t => !t.completed).length;
+
+      if (tasks.length === 0) {
+        container.innerHTML = '';
+        document.getElementById('emptyTaskState').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('emptyTaskState').classList.add('hidden');
+
+      container.innerHTML = tasks.map(task => {
+        const isOverdue = task.deadline && !task.completed && new Date(task.deadline) < new Date();
+        const priorityClass = `priority-${task.priority}`;
+        
+        return `
+          <div class="glass rounded-xl p-4 ${priorityClass} ${task.completed ? 'opacity-60' : ''}" draggable="true" data-id="${task.id}">
+            <div class="flex items-start gap-3">
+              <button onclick="toggleTaskComplete('${task.id}')" 
+                class="w-6 h-6 rounded-full border-2 ${task.completed ? 'accent-bg border-transparent' : 'border-gray-400'} flex items-center justify-center flex-shrink-0 mt-0.5">
+                ${task.completed ? '<span class="text-white text-sm">✓</span>' : ''}
+              </button>
+              <div class="flex-1 min-w-0">
+                <p class="text-white font-medium ${task.completed ? 'line-through' : ''}">${task.title}</p>
+                ${task.description ? `<p class="text-gray-400 text-sm mt-1 truncate">${task.description}</p>` : ''}
+                <div class="flex items-center gap-2 mt-2">
+                  ${task.deadline ? `
+                    <span class="text-xs ${isOverdue ? 'text-red-400' : 'text-gray-400'}">
+                      📅 ${new Date(task.deadline).toLocaleDateString()}
+                    </span>
+                  ` : ''}
+                  <span class="text-xs px-2 py-0.5 rounded-full ${
+                    task.priority === 'high' ? 'bg-red-500/20 text-red-400' :
+                    task.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
+                    'bg-green-500/20 text-green-400'
+                  }">${task.priority}</span>
+                </div>
+              </div>
+              <div class="flex gap-1">
+                <button onclick="openTaskModal('${task.id}')" class="p-2 rounded-lg hover:bg-white/10 transition text-gray-400">✏️</button>
+                <button onclick="deleteTask('${task.id}')" class="p-2 rounded-lg hover:bg-red-500/20 transition text-gray-400">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      initTaskDragDrop();
+    }
+
+    function filterTasks(filter) {
+      AppState.currentFilter = filter;
+      
+      document.querySelectorAll('.task-filter').forEach(btn => {
+        btn.classList.remove('bg-white/20', 'text-white');
+        btn.classList.add('bg-white/10', 'text-gray-300');
+        if (btn.dataset.filter === filter) {
+          btn.classList.add('bg-white/20', 'text-white');
+          btn.classList.remove('bg-white/10', 'text-gray-300');
+        }
+      });
+      
+      renderTasks();
+    }
+
+    function clearAllTasks() {
+      showConfirmModal('Clear All Tasks?', 'This will delete all your tasks permanently.', () => {
+        AppState.tasks = [];
+        saveState();
+        renderTasks();
+        updateDashboard();
+        showToast('All tasks cleared');
+      });
+    }
+
+    function initTaskDragDrop() {
+      const taskItems = document.querySelectorAll('#taskList > div[draggable]');
+      
+      taskItems.forEach(item => {
+        item.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', item.dataset.id);
+          item.classList.add('dragging');
+        });
+
+        item.addEventListener('dragend', () => {
+          item.classList.remove('dragging');
+        });
+
+        item.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          item.classList.add('drag-over');
+        });
+
+        item.addEventListener('dragleave', () => {
+          item.classList.remove('drag-over');
+        });
+
+        item.addEventListener('drop', (e) => {
+          e.preventDefault();
+          item.classList.remove('drag-over');
+          
+          const draggedId = e.dataTransfer.getData('text/plain');
+          const targetId = item.dataset.id;
+          
+          if (draggedId !== targetId) {
+            const draggedIndex = AppState.tasks.findIndex(t => t.id === draggedId);
+            const targetIndex = AppState.tasks.findIndex(t => t.id === targetId);
+            
+            const [draggedTask] = AppState.tasks.splice(draggedIndex, 1);
+            AppState.tasks.splice(targetIndex, 0, draggedTask);
+            
+            saveState();
+            renderTasks();
+          }
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const taskSearch = document.getElementById('taskSearch');
+      if (taskSearch) {
+        taskSearch.addEventListener('input', debounce(() => {
+          renderTasks();
+        }, 300));
+      }
+    });
+
+    // ============================================
+    // NOTES MANAGEMENT
+    // ============================================
+    function openNoteModal(noteId = null) {
+      const modal = document.getElementById('noteModal');
+      modal.classList.add('active');
+      
+      if (noteId) {
+        const note = AppState.notes.find(n => n.id === noteId);
+        if (note) {
+          document.getElementById('noteModalTitle').textContent = 'Edit Note';
+          document.getElementById('noteTitleInput').value = note.title;
+          document.getElementById('noteContentInput').value = note.content;
+          document.getElementById('noteTagsInput').value = note.tags.join(', ');
+          document.getElementById('editingNoteId').value = noteId;
+          updateNoteCounters();
+        }
+      } else {
+        document.getElementById('noteModalTitle').textContent = 'Add Note';
+        document.getElementById('noteTitleInput').value = '';
+        document.getElementById('noteContentInput').value = '';
+        document.getElementById('noteTagsInput').value = '';
+        document.getElementById('editingNoteId').value = '';
+        updateNoteCounters();
+      }
+    }
+
+    function closeNoteModal() {
+      document.getElementById('noteModal').classList.remove('active');
+    }
+
+    function updateNoteCounters() {
+      const content = document.getElementById('noteContentInput').value;
+      document.getElementById('charCount').textContent = `${content.length} characters`;
+      document.getElementById('wordCount').textContent = `${content.trim().split(/\s+/).filter(w => w).length} words`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const noteContent = document.getElementById('noteContentInput');
+      if (noteContent) {
+        noteContent.addEventListener('input', updateNoteCounters);
+      }
+    });
+
+    function saveNote() {
+      const title = document.getElementById('noteTitleInput').value.trim();
+      const content = document.getElementById('noteContentInput').value.trim();
+      
+      if (!title) {
+        showToast('Please enter a note title');
+        return;
+      }
+
+      const tagsInput = document.getElementById('noteTagsInput').value;
+      const tags = tagsInput.split(',').map(t => t.trim().toLowerCase()).filter(t => t);
+
+      const editingId = document.getElementById('editingNoteId').value;
+      const noteData = {
+        title,
+        content,
+        tags,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (editingId) {
+        const index = AppState.notes.findIndex(n => n.id === editingId);
+        if (index !== -1) {
+          AppState.notes[index] = { ...AppState.notes[index], ...noteData };
+          showToast('Note updated! ✏️');
+        }
+      } else {
+        noteData.id = Date.now().toString();
+        noteData.createdAt = new Date().toISOString();
+        AppState.notes.unshift(noteData);
+        addXP(5);
+        showToast('Note saved! 📝');
+      }
+
+      saveState();
+      renderNotes();
+      closeNoteModal();
+    }
+
+    function deleteNote(noteId) {
+      AppState.notes = AppState.notes.filter(n => n.id !== noteId);
+      saveState();
+      renderNotes();
+      updateDashboard();
+      showToast('Note deleted');
+    }
+
+    function renderNotes() {
+      const container = document.getElementById('notesList');
+      const search = document.getElementById('noteSearch').value.toLowerCase();
+      
+      let notes = [...AppState.notes];
+      
+      if (AppState.currentNoteTag !== 'all') {
+        notes = notes.filter(n => n.tags.includes(AppState.currentNoteTag));
+      }
+      
+      if (search) {
+        notes = notes.filter(n => 
+          n.title.toLowerCase().includes(search) || 
+          n.content.toLowerCase().includes(search) ||
+          n.tags.some(t => t.includes(search))
+        );
+      }
+
+      renderTagFilters();
+
+      if (notes.length === 0) {
+        container.innerHTML = '';
+        document.getElementById('emptyNoteState').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('emptyNoteState').classList.add('hidden');
+
+      const colors = ['bg-indigo-500/30', 'bg-pink-500/30', 'bg-green-500/30', 'bg-amber-500/30', 'bg-cyan-500/30'];
+
+      container.innerHTML = notes.map((note, i) => `
+        <div class="glass rounded-xl p-4 card-3d cursor-pointer hover:bg-white/20 transition ${colors[i % colors.length]}" onclick="openNoteModal('${note.id}')">
+          <h4 class="text-white font-semibold truncate">${note.title}</h4>
+          <p class="text-gray-300 text-sm mt-2 line-clamp-3">${note.content || 'No content'}</p>
+          <div class="flex flex-wrap gap-1 mt-3">
+            ${note.tags.slice(0, 3).map(tag => `
+              <span class="text-xs px-2 py-0.5 rounded-full bg-white/20 text-gray-300">#${tag}</span>
+            `).join('')}
+          </div>
+          <div class="flex items-center justify-between mt-3 pt-2 border-t border-white/10">
+            <span class="text-xs text-gray-400">${new Date(note.updatedAt).toLocaleDateString()}</span>
+            <button onclick="event.stopPropagation(); deleteNote('${note.id}')" class="text-gray-400 hover:text-red-400 transition">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTagFilters() {
+      const allTags = new Set();
+      AppState.notes.forEach(n => n.tags.forEach(t => allTags.add(t)));
+      
+      const container = document.getElementById('tagFilters');
+      container.innerHTML = `
+        <button onclick="filterNotesByTag('all')" class="tag-filter tag px-3 py-1 rounded-full ${AppState.currentNoteTag === 'all' ? 'bg-white/20 text-white' : 'bg-white/10 text-gray-300'} text-sm whitespace-nowrap" data-tag="all">All</button>
+        ${[...allTags].map(tag => `
+          <button onclick="filterNotesByTag('${tag}')" class="tag-filter tag px-3 py-1 rounded-full ${AppState.currentNoteTag === tag ? 'bg-white/20 text-white' : 'bg-white/10 text-gray-300'} text-sm whitespace-nowrap" data-tag="${tag}">#${tag}</button>
+        `).join('')}
+      `;
+    }
+
+    function filterNotesByTag(tag) {
+      AppState.currentNoteTag = tag;
+      renderNotes();
+    }
+
+    function exportNotes() {
+      const data = JSON.stringify(AppState.notes, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'notes-export.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Notes exported! 📤');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const noteSearch = document.getElementById('noteSearch');
+      if (noteSearch) {
+        noteSearch.addEventListener('input', debounce(() => {
+          renderNotes();
+        }, 300));
+      }
+    });
+
+    // ============================================
+    // STUDY TIMER
+    // ============================================
+    let timerInterval = null;
+
+    function setTimerPreset(minutes) {
+      AppState.timer.duration = minutes * 60;
+      AppState.timer.remaining = minutes * 60;
+      updateTimerDisplay();
+      
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        btn.classList.remove('active-preset', 'accent-bg');
+        btn.classList.add('glass');
+      });
+      event.target.classList.add('active-preset', 'accent-bg');
+      event.target.classList.remove('glass');
+    }
+
+    function setCustomTime() {
+      const minutes = parseInt(document.getElementById('customMinutes').value);
+      if (minutes >= 1 && minutes <= 120) {
+        AppState.timer.duration = minutes * 60;
+        AppState.timer.remaining = minutes * 60;
+        updateTimerDisplay();
+        showToast(`Timer set to ${minutes} minutes`);
+      }
+    }
+
+    function toggleTimer() {
+      if (AppState.timer.isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      AppState.timer.isRunning = true;
+      document.getElementById('timerStartBtn').innerHTML = '⏸';
+      document.getElementById('timerContainer').classList.add('glow');
+      
+      timerInterval = setInterval(() => {
+        if (AppState.timer.remaining > 0) {
+          AppState.timer.remaining--;
+          updateTimerDisplay();
+        } else {
+          completeSession();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      AppState.timer.isRunning = false;
+      document.getElementById('timerStartBtn').innerHTML = '▶';
+      document.getElementById('timerContainer').classList.remove('glow');
+      clearInterval(timerInterval);
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      AppState.timer.remaining = AppState.timer.duration;
+      updateTimerDisplay();
+    }
+
+    function completeSession() {
+      pauseTimer();
+      
+      const sessionMinutes = Math.floor(AppState.timer.duration / 60);
+      AppState.timer.sessions.unshift({
+        duration: sessionMinutes,
+        completedAt: new Date().toISOString()
+      });
+      
+      AppState.timer.totalMinutes += sessionMinutes;
+      
+      const today = new Date().getDay();
+      const dayIndex = today === 0 ? 6 : today - 1;
+      AppState.analytics.weeklyData[dayIndex] += sessionMinutes / 60;
+      
+      addXP(sessionMinutes * 2);
+      
+      saveState();
+      updateTimerStats();
+      renderSessionHistory();
+      
+      showToast(`🎉 Session complete! +${sessionMinutes * 2} XP`);
+      
+      AppState.timer.remaining = AppState.timer.duration;
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(AppState.timer.remaining / 60);
+      const seconds = AppState.timer.remaining % 60;
+      
+      document.getElementById('timerDisplay').textContent = 
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      const progress = document.getElementById('timerProgress');
+      const circumference = 2 * Math.PI * 120;
+      const offset = circumference * (1 - AppState.timer.remaining / AppState.timer.duration);
+      progress.style.strokeDashoffset = offset;
+    }
+
+    function updateTimerStats() {
+      const todaySessions = AppState.timer.sessions.filter(s => {
+        const sessionDate = new Date(s.completedAt).toDateString();
+        return sessionDate === new Date().toDateString();
+      }).length;
+      
+      document.getElementById('sessionsToday').textContent = todaySessions;
+      
+      const totalHours = Math.floor(AppState.timer.totalMinutes / 60);
+      const remainingMinutes = AppState.timer.totalMinutes % 60;
+      document.getElementById('totalStudyTime').textContent = 
+        totalHours > 0 ? `${totalHours}h ${remainingMinutes}m` : `${remainingMinutes}m`;
+    }
+
+    function renderSessionHistory() {
+      const container = document.getElementById('sessionHistory');
+      const recentSessions = AppState.timer.sessions.slice(0, 5);
+      
+      if (recentSessions.length === 0) {
+        container.innerHTML = '<p class="text-gray-400 text-sm text-center">No sessions yet</p>';
+        return;
+      }
+      
+      container.innerHTML = recentSessions.map(session => `
+        <div class="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
+          <span class="text-gray-300 text-sm">${session.duration} min session</span>
+          <span class="text-gray-400 text-xs">${new Date(session.completedAt).toLocaleTimeString()}</span>
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // AI ASSISTANT
+    // ============================================
+    const aiResponses = {
+      'study tip': [
+        "Try the Pomodoro technique: 25 minutes of focused study, then a 5-minute break! 🍅",
+        "Active recall is more effective than passive reading. Try explaining concepts out loud! 🎯",
+        "Study in a well-lit area and stay hydrated. Your brain works better when you take care of it! 💧",
+        "Break complex topics into smaller chunks. It's easier to digest information piece by piece! 🧩",
+        "Review your notes within 24 hours to improve retention by up to 80%! 📚"
+      ],
+      'quiz': [
+        "Pop Quiz! 📝\n\nQ: What's the most effective study technique according to research?\n\nA) Highlighting\nB) Re-reading\nC) Active Recall\nD) Copying notes\n\n(Answer: C - Active Recall!)",
+        "Quick Challenge! 🎯\n\nQ: How long is the optimal focus period before taking a break?\n\nA) 10 minutes\nB) 25 minutes\nC) 60 minutes\nD) 90 minutes\n\n(Answer: B - 25 minutes!)",
+        "Brain Teaser! 🧠\n\nQ: What percentage of information do we forget within 24 hours without review?\n\nA) 30%\nB) 50%\nC) 70%\nD) 90%\n\n(Answer: C - About 70%!)"
+      ],
+      'motivate': [
+        "You've got this! 💪 Every minute you study is an investment in your future. Keep pushing!",
+        "Remember: Success is not final, failure is not fatal. It's the courage to continue that counts! 🌟",
+        "Your future self will thank you for studying today. Make them proud! 🚀",
+        "Small progress is still progress. You're doing amazing! ⭐",
+        "Believe in yourself! You're capable of achieving incredible things! 🎯"
+      ],
+      'study plan': [
+        "Here's a suggested study plan:\n\n📅 Morning (2 hours): Focus on difficult subjects\n☀️ Afternoon (2 hours): Review and practice\n🌙 Evening (1 hour): Light review and planning\n\nRemember to take breaks every 25-30 minutes!",
+        "Weekly Study Framework:\n\n📚 Mon-Fri: Active learning sessions\n📝 Saturday: Review and self-testing\n🧘 Sunday: Light review + rest\n\nBalance is key to sustainable learning!"
+      ],
+      'default': [
+        "That's interesting! Let me help you with your studies. Try asking for study tips, quizzes, or motivation! 📚",
+        "I'm here to help! You can ask me for study tips, generate quizzes, or get some motivation. What would you like? 🎯",
+        "Great question! As your study assistant, I can help with tips, quizzes, and study planning. What do you need? 🤖"
+      ]
+    };
+
+    function addAIMessage(text, sender) {
+      AppState.chat.push({ text, sender, timestamp: new Date().toISOString() });
+      renderChat();
+      saveState();
+    }
+
+    function renderChat() {
+      const container = document.getElementById('chatMessages');
+      
+      container.innerHTML = AppState.chat.map(msg => `
+        <div class="chat-bubble flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="${msg.sender === 'user' ? 'accent-bg' : 'glass'} rounded-2xl px-4 py-3 max-w-[80%]">
+            <p class="text-white text-sm whitespace-pre-wrap">${msg.text}</p>
+            <p class="text-gray-400 text-xs mt-1">${new Date(msg.timestamp).toLocaleTimeString()}</p>
+          </div>
+        </div>
+      `).join('');
+      
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      
+      if (!text) return;
+      
+      addAIMessage(text, 'user');
+      input.value = '';
+      
+      showTypingIndicator();
+      
+      setTimeout(() => {
+        hideTypingIndicator();
+        const response = generateAIResponse(text);
+        addAIMessage(response, 'ai');
+      }, 1000 + Math.random() * 1000);
+    }
+
+    function sendQuickMessage(text) {
+      document.getElementById('chatInput').value = text;
+      sendMessage();
+    }
+
+    function generateAIResponse(input) {
+      const lower = input.toLowerCase();
+      
+      if (lower.includes('tip') || lower.includes('advice')) {
+        return randomFrom(aiResponses['study tip']);
+      }
+      if (lower.includes('quiz') || lower.includes('test')) {
+        return randomFrom(aiResponses['quiz']);
+      }
+      if (lower.includes('motivat') || lower.includes('encourage')) {
+        return randomFrom(aiResponses['motivate']);
+      }
+      if (lower.includes('plan') || lower.includes('schedule')) {
+        return randomFrom(aiResponses['study plan']);
+      }
+      
+      return randomFrom(aiResponses['default']);
+    }
+
+    function randomFrom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function showTypingIndicator() {
+      const container = document.getElementById('chatMessages');
+      const typingHtml = `
+        <div id="typingIndicator" class="chat-bubble flex justify-start">
+          <div class="glass rounded-2xl px-4 py-3">
+            <div class="flex gap-1">
+              <span class="typing-dot w-2 h-2 rounded-full bg-gray-400"></span>
+              <span class="typing-dot w-2 h-2 rounded-full bg-gray-400"></span>
+              <span class="typing-dot w-2 h-2 rounded-full bg-gray-400"></span>
+            </div>
+          </div>
+        </div>
+      `;
+      container.insertAdjacentHTML('beforeend', typingHtml);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function hideTypingIndicator() {
+      const indicator = document.getElementById('typingIndicator');
+      if (indicator) indicator.remove();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const chatInput = document.getElementById('chatInput');
+      if (chatInput) {
+        chatInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') sendMessage();
+        });
+      }
+    });
+
+    // ============================================
+    // ANALYTICS
+    // ============================================
+    function updateAnalytics() {
+      const completedTasks = AppState.tasks.filter(t => t.completed).length;
+      const totalTasks = AppState.tasks.length;
+      const taskScore = totalTasks > 0 ? (completedTasks / totalTasks) * 50 : 0;
+      
+      const studyScore = Math.min(AppState.timer.totalMinutes / 100 * 50, 50);
+      const productivityScore = Math.round(taskScore + studyScore);
+      
+      document.getElementById('productivityScore').textContent = productivityScore;
+      
+      const ring = document.getElementById('productivityRing');
+      const circumference = 2 * Math.PI * 56;
+      const offset = circumference * (1 - productivityScore / 100);
+      ring.style.strokeDashoffset = offset;
+      ring.style.stroke = productivityScore >= 70 ? '#22c55e' : productivityScore >= 40 ? '#f59e0b' : '#ef4444';
+      
+      let label = 'Keep going!';
+      if (productivityScore >= 80) label = 'Outstanding! 🌟';
+      else if (productivityScore >= 60) label = 'Great work! 👍';
+      else if (productivityScore >= 40) label = 'Good progress! 💪';
+      document.getElementById('productivityLabel').textContent = label;
+      
+      const avgSession = AppState.timer.sessions.length > 0 
+        ? Math.round(AppState.timer.sessions.reduce((a, s) => a + s.duration, 0) / AppState.timer.sessions.length)
+        : 0;
+      document.getElementById('avgSession').textContent = `${avgSession}m`;
+      
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const maxDay = AppState.analytics.weeklyData.indexOf(Math.max(...AppState.analytics.weeklyData));
+      document.getElementById('bestDay').textContent = AppState.analytics.weeklyData[maxDay] > 0 ? days[maxDay === 6 ? 0 : maxDay + 1] : '-';
+      
+      const taskRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+      document.getElementById('taskCompletionRate').textContent = `${taskRate}%`;
+      
+      document.getElementById('totalXPEarned').textContent = AppState.stats.xp + ((AppState.stats.level - 1) * 100);
+      
+      renderAnalyticsChart();
+      renderHeatmap();
+      renderSubjectProgress();
+    }
+
+    function renderAnalyticsChart() {
+      const canvas = document.getElementById('analyticsChart');
+      if (!canvas) return;
+      
+      const ctx = canvas.getContext('2d');
+      
+      canvas.width = canvas.offsetWidth * 2;
+      canvas.height = 300;
+      ctx.scale(2, 2);
+      
+      const width = canvas.offsetWidth;
+      const height = 150;
+      const data = AppState.analytics.weeklyData;
+      const maxVal = Math.max(...data, 1);
+      const barWidth = width / 7 - 10;
+      
+      ctx.clearRect(0, 0, width, height);
+      
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) {
+        const y = (height / 5) * i + 20;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+      
+      const gradient = ctx.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, getComputedStyle(document.documentElement).getPropertyValue('--accent') || '#6366f1');
+      gradient.addColorStop(1, 'rgba(99, 102, 241, 0.2)');
+      
+      data.forEach((val, i) => {
+        const barHeight = (val / maxVal) * (height - 40);
+        const x = i * (barWidth + 10) + 5;
+        const y = height - barHeight - 10;
+        
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.roundRect(x, y, barWidth, barHeight, 5);
+        ctx.fill();
+      });
+      
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.font = '10px Space Grotesk';
+      ctx.textAlign = 'center';
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      days.forEach((day, i) => {
+        const x = i * (barWidth + 10) + 5 + barWidth / 2;
+        ctx.fillText(day, x, height - 2);
+      });
+    }
+
+    function renderHeatmap() {
+      const container = document.getElementById('heatmap');
+      const cells = [];
+      
+      for (let i = 0; i < 28; i++) {
+        const intensity = Math.random();
+        let bgClass = 'bg-white/10';
+        if (intensity > 0.7) bgClass = 'bg-green-500';
+        else if (intensity > 0.5) bgClass = 'bg-green-700/70';
+        else if (intensity > 0.3) bgClass = 'bg-green-900/50';
+        
+        cells.push(`<div class="heatmap-cell w-4 h-4 rounded-sm ${bgClass}" title="Day ${i + 1}"></div>`);
+      }
+      
+      container.innerHTML = cells.join('');
+    }
+
+    function renderSubjectProgress() {
+      const container = document.getElementById('subjectProgress');
+      const subjects = [
+        { name: 'Mathematics', progress: 75, color: 'bg-blue-500' },
+        { name: 'Science', progress: 60, color: 'bg-green-500' },
+        { name: 'History', progress: 45, color: 'bg-amber-500' },
+        { name: 'Language', progress: 85, color: 'bg-purple-500' }
+      ];
+      
+      container.innerHTML = subjects.map(s => `
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="text-gray-300">${s.name}</span>
+            <span class="text-white">${s.progress}%</span>
+          </div>
+          <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+            <div class="${s.color} h-full rounded-full transition-all duration-500" style="width: ${s.progress}%"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================
+    // SETTINGS
+    // ============================================
+    function toggleTheme() {
+      AppState.settings.darkMode = !AppState.settings.darkMode;
+      applyTheme();
+      saveState();
+    }
+
+    function applyTheme() {
+      const app = document.getElementById('app');
+      const toggle = document.getElementById('themeToggle');
+      const knob = document.getElementById('themeToggleKnob');
+      
+      if (AppState.settings.darkMode) {
+        app.classList.remove('gradient-bg-light');
+        app.classList.add('gradient-bg');
+        knob.style.left = '0.125rem';
+        knob.style.right = 'auto';
+        toggle.classList.remove('bg-gray-300');
+        toggle.classList.add('bg-white/20');
+      } else {
+        app.classList.remove('gradient-bg');
+        app.classList.add('gradient-bg-light');
+        knob.style.left = 'auto';
+        knob.style.right = '0.125rem';
+        toggle.classList.remove('bg-white/20');
+        toggle.classList.add('bg-gray-300');
+      }
+    }
+
+    function setAccentColor(color) {
+      AppState.settings.accentColor = color;
+      document.documentElement.style.setProperty('--accent', color);
+      
+      document.querySelectorAll('.accent-option').forEach(btn => {
+        btn.classList.remove('ring-white');
+        if (btn.dataset.color === color) {
+          btn.classList.add('ring-white');
+        }
+      });
+      
+      saveState();
+      showToast('Accent color updated!');
+    }
+
+    function toggleAnimations() {
+      AppState.settings.animations = !AppState.settings.animations;
+      
+      const toggle = document.getElementById('animToggle');
+      const knob = document.getElementById('animToggleKnob');
+      
+      if (AppState.settings.animations) {
+        knob.style.right = '0.125rem';
+        knob.style.left = 'auto';
+        toggle.classList.add('bg-indigo-500');
+        toggle.classList.remove('bg-gray-500');
+      } else {
+        knob.style.right = 'auto';
+        knob.style.left = '0.125rem';
+        toggle.classList.remove('bg-indigo-500');
+        toggle.classList.add('bg-gray-500');
+      }
+      
+      saveState();
+      showToast(AppState.settings.animations ? 'Animations enabled' : 'Animations disabled');
+    }
+
+    function exportAllData() {
+      const data = JSON.stringify(AppState, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'study-dashboard-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Data exported! 📤');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          Object.assign(AppState, data);
+          saveState();
+          updateDashboard();
+          renderTasks();
+          renderNotes();
+          updateTimerStats();
+          renderSessionHistory();
+          renderChat();
+          applyTheme();
+          showToast('Data imported successfully! 📥');
+        } catch (err) {
+          showToast('Invalid file format');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetData() {
+      showConfirmModal('Reset All Data?', 'This will permanently delete all your tasks, notes, and progress.', () => {
+        localStorage.removeItem('studyDashboardState');
+        localStorage.removeItem('securityState');
+        location.reload();
+      });
+    }
+
+    // ============================================
+    // CONFIRM MODAL
+    // ============================================
+    let confirmAction = null;
+
+    function showConfirmModal(title, message, action) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmAction = action;
+      document.getElementById('confirmModal').classList.add('active');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('active');
+      confirmAction = null;
+    }
+
+    function executeConfirmAction() {
+      if (confirmAction) {
+        confirmAction();
+      }
+      closeConfirmModal();
+    }
+
+    // ============================================
+    // TOAST
+    // ============================================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = message;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(-20px)';
+      }, 3000);
+    }
+
+    // ============================================
+    // PERSISTENCE
+    // ============================================
+    function saveState() {
+      localStorage.setItem('studyDashboardState', JSON.stringify(AppState));
+    }
+
+    function saveSecurityState() {
+      localStorage.setItem('securityState', JSON.stringify(securityState));
+    }
+
+    function loadSecurityState() {
+      const saved = localStorage.getItem('securityState');
+      if (saved) {
+        const data = JSON.parse(saved);
+        
+        // Check if lock time has expired
+        if (data.isLocked && data.lockStartTime) {
+          const elapsed = Date.now() - data.lockStartTime;
+          if (elapsed > data.lockDuration) {
+            data.isLocked = false;
+            data.failedAttempts = 0;
+          }
+        }
+        
+        Object.assign(securityState, data);
+      }
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem('studyDashboardState');
+      if (saved) {
+        const data = JSON.parse(saved);
+        Object.assign(AppState, data);
+        
+        if (AppState.user.loggedIn) {
+          document.getElementById('userName').textContent = AppState.user.name;
+          document.getElementById('settingsUsername').value = AppState.user.name;
+          
+          document.getElementById('loginScreen').classList.remove('active');
+          document.getElementById('dashboardScreen').classList.add('active');
+          currentScreen = 'dashboardScreen';
+          
+          document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+            if (item.dataset.screen === 'dashboardScreen') {
+              item.classList.add('active');
+            }
+          });
+        }
+        
+        applyTheme();
+        setAccentColor(AppState.settings.accentColor);
+        updateDashboard();
+        renderTasks();
+        renderNotes();
+        updateTimerStats();
+        renderSessionHistory();
+        renderChat();
+        
+        if (AppState.settings.animations === false) {
+          const toggle = document.getElementById('animToggle');
+          const knob = document.getElementById('animToggleKnob');
+          knob.style.right = 'auto';
+          knob.style.left = '0.125rem';
+          toggle.classList.remove('bg-indigo-500');
+          toggle.classList.add('bg-gray-500');
+        }
+      }
+    }
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    function init() {
+      initParticles();
+      
+      loadSecurityState();
+      loadState();
+      
+      checkSharedData();
+      
+      updateClock();
+      setInterval(updateClock, 1000);
+      
+      generateQuote();
+      
+      updateTimerDisplay();
+      
+      document.getElementById('loginBtn').addEventListener('click', login);
+      document.getElementById('usernameInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') login();
+      });
+      document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') login();
+      });
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (cfg) => {
+            applyConfig(cfg);
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['welcome_title', cfg.welcome_title || defaultConfig.welcome_title],
+            ['app_title', cfg.app_title || defaultConfig.app_title]
+          ])
+        });
+      }
+    }
+
+    window.addEventListener('load', init);
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cf68677f41b8b0f',t:'MTc3MTM0NDMxNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
